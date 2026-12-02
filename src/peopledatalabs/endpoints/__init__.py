@@ -2,19 +2,18 @@
 Package to resolve endpoints from the People Data Labs' API.
 """
 
-from typing import Type
+from typing import Optional, Type
 
-from pydantic.v1 import (
+from pydantic import (
     BaseModel,
-    HttpUrl,
     StrictStr,
 )
-from pydantic.v1.dataclasses import dataclass
+from pydantic.dataclasses import dataclass
 
 from ..errors import InvalidEndpointError
 from ..requests import Request
 from ..settings import settings
-from ..utils import check_empty_parameters
+from ..utils import HttpUrlStr, check_empty_parameters
 
 headers = {
     "Accept-Encoding": "gzip",
@@ -37,8 +36,8 @@ class Endpoint:
     """
 
     api_key: str
-    base_path: HttpUrl
-    section: str = None
+    base_path: HttpUrlStr
+    section: Optional[str] = None
 
     def get_url(self, endpoint: str):
         """

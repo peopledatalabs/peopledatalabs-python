@@ -2,12 +2,14 @@
 Client's main module.
 """
 
-from pydantic.v1 import (
-    HttpUrl,
+from typing import Optional
+
+from pydantic import (
+    Field,
     constr,
-    validator,
+    field_validator,
 )
-from pydantic.v1.dataclasses import dataclass
+from pydantic.dataclasses import dataclass
 
 from .endpoints import Endpoint
 from .endpoints.person import Person
@@ -19,7 +21,7 @@ from .logger import get_logger
 from .models import AutocompleteModel, JobTitleModel, IPModel
 from .requests import Request
 from .settings import settings
-from .utils import check_empty_parameters
+from .utils import HttpUrlStr, check_empty_parameters
 
 
 logger = get_logger()
@@ -40,13 +42,14 @@ class PDLPY:
         log_level (:obj:`str`, optional): The logger level.
     """
 
-    api_key: str = settings.api_key
-    base_path: HttpUrl = None
-    version: constr(regex=settings.version_re) = settings.version
-    log_level: str = None
+    api_key: str = Field(default=settings.api_key, validate_default=True)
+    base_path: Optional[HttpUrlStr] = None
+    version: constr(pattern=settings.version_re) = settings.version
+    log_level: Optional[str] = None
     sandbox: bool = False
 
-    @validator("api_key", pre=True, always=True)
+    @field_validator("api_key", mode="before")
+    @classmethod
     def api_key_not_none(cls, v):
         """
         Checks an API key is passed to the Client object.
